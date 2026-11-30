@@ -1,0 +1,43 @@
+trade_id:
+  nullable: false
+  dtype: string
+  unique: true
+  pattern: 'TRD-[0-9A-F]{10}'
+
+instrument_id:
+  nullable: false
+  dtype: string
+  pattern: '[A-Z]{4}'
+
+instrument_type:
+  nullable: false
+  dtype: string
+  allowed_values: [Equity, ETF, Bond]
+
+trade_date:
+  nullable: false
+  dtype: string
+  pattern: '\d{4}-\d{2}-\d{2}'
+
+buyer:
+  nullable: false
+  dtype: string
+
+seller:
+  nullable: false
+  dtype: string
+
+quantity:
+  nullable: false
+  dtype: integer
+  min: 1
+
+price:
+  nullable: false
+  dtype: float
+  min: 0  
+
+trade_status:
+  nullable: false
+  dtype: string
+  allowed_values: [EXECUTED, SETTLED, CANCELLED, PENDING, REJECTED]
