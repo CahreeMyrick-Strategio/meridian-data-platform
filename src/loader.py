@@ -1,5 +1,6 @@
 import pandas as pd
 from pathlib import Path
+from schemas import JoinSummary
 
 def load(path: str | Path) -> pd.DataFrame:
     extension = Path(path).suffix
@@ -11,21 +12,28 @@ def load(path: str | Path) -> pd.DataFrame:
             return pd.read_json(path) 
     raise ValueError(f"Unsupported extension: {extension}")
 
-def join(csv_data: pd.DataFrame, json_data: pd.DataFrame) -> pd.DataFrame:
-    """Pair the Meridian CSV and JSON exports, retaining both source schemas.
+def join(csv_data: pd.DataFrame, json_data: pd.DataFrame) -> tuple[pd.DataFrame, JoinSummary]:
+    """Outer-join trade exports and count duplicate IDs in each original source."""
+    # Preserve the schema even when the JSON input has no records.
+    if not json_data.empty:
+        json_data = pd.json_normalize(json_data.to_dict(orient="records"))
+    duplicates = []
+    for name, data, key in (("CSV", csv_data, "trade_id"), ("JSON", json_data, "tradeReference")):
+        if key not in data.columns:
+            raise ValueError(f"Missing {key} column in {name} dataset")
+        if "_merge" in data.columns:
+            raise ValueError(f"Reserved _merge column in {name} dataset")
+        counts = data[key].value_counts(dropna=False)
+        duplicates.append(counts[counts > 1].to_dict())
 
-    These exports preserve trade order. Pair repeated IDs by occurrence so
-    colliding IDs do not multiply rows. Keep unmatched trades from either file.
-    JSON fields use dotted paths, such as security.securityCode.
-    """
-    csv_data = csv_data.copy()
-    json_data = pd.json_normalize(json_data.to_dict(orient="records"))
-    csv_data["_occurrence"] = csv_data.groupby("trade_id", dropna=False).cumcount()
-    json_data["_occurrence"] = json_data.groupby("tradeReference", dropna=False).cumcount()
-    return csv_data.merge(
-        json_data,
-        left_on=["trade_id", "_occurrence"],
-        right_on=["tradeReference", "_occurrence"],
-        how="outer",
-        validate="one_to_one",
-    ).drop(columns="_occurrence")
+    merged = csv_data.merge(
+        json_data, left_on="trade_id", right_on="tradeReference",
+        how="outer", indicator=True, suffixes=("_csv", "_json"),
+    )
+    summary = JoinSummary(
+        csv_without_json=merged.loc[merged["_merge"] == "left_only", "trade_id"].tolist(),
+        json_without_csv=merged.loc[merged["_merge"] == "right_only", "tradeReference"].tolist(),
+        duplicate_csv_ids=duplicates[0],
+        duplicate_json_ids=duplicates[1],
+    )
+    return merged, summary

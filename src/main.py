@@ -8,6 +8,7 @@ from reporter import generate_report
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse source paths and optional pipeline settings."""
     parser = argparse.ArgumentParser(
         description="Meridian Data Quality Pipeline"
     )
@@ -17,7 +18,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         nargs="+",
         required=True,
-        help="Input dataset paths"
+        help="One dataset, or a CSV/JSON trade pair joined on trade_id and tradeReference"
     )
 
     parser.add_argument(
@@ -38,6 +39,7 @@ def parse_args() -> argparse.Namespace:
         "--reference", type=Path,
         help="Reference CSV/JSON path; required when reference comparisons are configured",
     )
+    parser.add_argument("--clean", action="store_true", help="Clean configured columns before final profiling")
     return parser.parse_args()
 
 
@@ -85,7 +87,7 @@ def main() -> None:
     pipeline = DataQualityPipeline()
 
     profile_result, quality_score = pipeline.run(
-        sources=args.input, constraints=constraints, reference_path=args.reference,
+        sources=args.input, constraints=constraints, reference_path=args.reference, clean=args.clean,
     )
 
     report = generate_report(profile_result, quality_score, output_path=args.output)

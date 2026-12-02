@@ -46,6 +46,38 @@ def generate_report(
         )
     if not failed_checks:
         lines.append("None.")
+    if profile_result.join_summary is not None:
+        summary = profile_result.join_summary
+        lines.extend(["", "CSV/JSON trade reconciliation:"])
+        for label, ids in (
+            ("CSV trades with no JSON match", summary.csv_without_json),
+            ("JSON trades with no CSV match", summary.json_without_csv),
+        ):
+            lines.append(f"{label}: {len(ids):,} source rows")
+            lines.append(f"  Trade IDs (one per source row): {ids!r}")
+        for label, duplicates in (
+            ("CSV", summary.duplicate_csv_ids),
+            ("JSON", summary.duplicate_json_ids),
+        ):
+            lines.append(f"Duplicate IDs in {label}: {len(duplicates):,} IDs, {sum(duplicates.values()):,} source rows")
+            for trade_id, count in duplicates.items():
+                lines.append(f"  {trade_id!r}: {count:,} occurrences")
+    if profile_result.cleaning_summary is not None:
+        cleaning = profile_result.cleaning_summary
+        lines.extend(["", "Cleaning (after loading/joining):"])
+        lines.append(f"Duplicate rows removed: {cleaning.duplicates_removed:,}")
+        lines.append("Cell counts before duplicate removal:")
+        for column, count in cleaning.changed_cells.items():
+            lines.append(f"- {column}: {count:,} changed cells")
+        for column, count in cleaning.filled_cells.items():
+            lines.append(f"- {column}: {count:,} missing values filled")
+        if not cleaning.changed_cells:
+            lines.append("No cells changed.")
+        for label, summary in (("Before", profile_result.original_score), ("After", quality_score)):
+            if summary is not None:
+                value = f"{summary.score:.2%}" if summary.score is not None else "N/A"
+                coverage = f"{summary.coverage:.2%}" if summary.coverage is not None else "N/A"
+                lines.append(f"{label} cleaning: score {value}, coverage {coverage}")
     report = "\n".join(lines) + "\n"
     Path(output_path).write_text(report, encoding="utf-8")
     return report
