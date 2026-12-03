@@ -46,22 +46,6 @@ def generate_report(
         )
     if not failed_checks:
         lines.append("None.")
-    if profile_result.join_summary is not None:
-        summary = profile_result.join_summary
-        lines.extend(["", "CSV/JSON trade reconciliation:"])
-        for label, ids in (
-            ("CSV trades with no JSON match", summary.csv_without_json),
-            ("JSON trades with no CSV match", summary.json_without_csv),
-        ):
-            lines.append(f"{label}: {len(ids):,} source rows")
-            lines.append(f"  Trade IDs (one per source row): {ids!r}")
-        for label, duplicates in (
-            ("CSV", summary.duplicate_csv_ids),
-            ("JSON", summary.duplicate_json_ids),
-        ):
-            lines.append(f"Duplicate IDs in {label}: {len(duplicates):,} IDs, {sum(duplicates.values()):,} source rows")
-            for trade_id, count in duplicates.items():
-                lines.append(f"  {trade_id!r}: {count:,} occurrences")
     if profile_result.cleaning_summary is not None:
         cleaning = profile_result.cleaning_summary
         lines.extend(["", "Cleaning (after loading/joining):"])

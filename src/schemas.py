@@ -20,7 +20,7 @@ class FeatureConstraints:
     dimension: QualityDimension = "validity"
     date_min: str | date | None = None
     date_max: str | date | None = None
-    date_formats: list[str] = field(default_factory=lambda: ["%Y-%m-%d"])
+    date_format: str = "%Y-%m-%d"
     source_key: str | None = None
     reference_key: str | None = None
     reference_column: str | None = None
@@ -45,29 +45,9 @@ class CheckResult:
 
 
 @dataclass
-class JoinSummary:
-    """Source-level IDs and counts, before any many-to-many expansion."""
-
-    csv_without_json: list[object] = field(default_factory=list)
-    json_without_csv: list[object] = field(default_factory=list)
-    duplicate_csv_ids: dict[object, int] = field(default_factory=dict)
-    duplicate_json_ids: dict[object, int] = field(default_factory=dict)
-
-
-@dataclass
-class CleaningSummary:
-    """Cell changes before deduplication and the number of removed rows."""
-
-    changed_cells: dict[str, int] = field(default_factory=dict)
-    filled_cells: dict[str, int] = field(default_factory=dict)
-    duplicates_removed: int = 0
-
-
-@dataclass
 class ProfileResult:
     row_count: int
     checks: list[CheckResult] = field(default_factory=list)
-    join_summary: JoinSummary | None = None
     cleaning_summary: CleaningSummary | None = None
     original_score: "QualityScore | None" = None
 

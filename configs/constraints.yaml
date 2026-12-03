@@ -28,10 +28,9 @@ trade_date:
   nullable: false
   dtype: string
   pattern: '\d{4}-\d{2}-\d{2}'
-  # Documented generation window; change these bounds for another reporting period.
   date_min: '2025-01-01'
   date_max: '2026-06-30'
-  date_formats: ['%Y-%m-%d', '%Y.%m.%d', '%d/%m/%Y', '%m-%d-%Y']
+  date_format: '%Y-%m-%d'
 
 buyer:
   dimension: completeness
