@@ -6,85 +6,170 @@ import pandas as pd
 
 QUERIES = {
     "Total Trades": """
-        SELECT COUNT(*) AS total_trades
-        FROM trades
+        SELECT
+            COUNT(*) AS total_trades
+        FROM
+            trades
     """,
+
     "Total Traded Value": """
-        SELECT SUM(quantity * price) AS total_traded_value
-        FROM trades
+        SELECT
+            SUM(quantity * price) AS total_traded_value
+        FROM
+            trades
     """,
     "Settlement Rate": """
         SELECT
-            SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END)
-                AS settled_trades,
-            100.0 * SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END)
-                / NULLIF(COUNT(*), 0) AS settlement_rate_pct
-        FROM trades
+            SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) AS settled_trades,
+            100.0 * SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) / COUNT(*)  AS settlement_rate_pct
+        FROM
+            trades
     """,
     "Unique Counterparties": """
-        SELECT COUNT(*) AS unique_counterparties
-        FROM (
-            SELECT TRIM(buyer) AS counterparty FROM trades
-            UNION
-            SELECT TRIM(seller) AS counterparty FROM trades
-        )
-        WHERE counterparty IS NOT NULL AND counterparty <> ''
+        SELECT
+            COUNT(*) AS unique_counterparties
+        FROM
+            (
+                SELECT
+                    TRIM(buyer) AS counterparty
+                FROM
+                    trades
+                UNION
+                SELECT
+                    TRIM(seller) AS counterparty
+                FROM
+                    trades
+            )
+        WHERE
+            counterparty IS NOT NULL AND counterparty <> ''
     """,
     "Average Trade Value": """
-        SELECT AVG(quantity * price) AS average_trade_value
-        FROM trades
+        SELECT
+            AVG(quantity * price) AS average_trade_value
+        FROM
+            trades
     """,
 }
 
 FINDING_QUERIES = {
     "Monthly Settled Activity": """
-        SELECT SUBSTR(normalized_trade_date, 1, 7) AS month,
-               COUNT(*) AS settled_trades,
-               SUM(quantity * price) AS settled_value
-        FROM trades
-        WHERE trade_status = 'SETTLED' AND normalized_trade_date IS NOT NULL
-        GROUP BY month ORDER BY month
+        SELECT
+            SUBSTR(normalized_trade_date, 1, 7) AS month,
+            COUNT(*) AS settled_trades,
+            SUM(quantity * price) AS settled_value
+        FROM
+            trades
+        WHERE
+            trade_status = 'SETTLED' AND normalized_trade_date IS NOT NULL
+        GROUP BY
+            month
+        ORDER BY
+            month
     """,
     "Activity by Instrument Type": """
-        SELECT instrument_type, COUNT(*) AS trade_count,
-               SUM(quantity * price) AS traded_value,
-               100.0 * SUM(quantity * price) /
-                   NULLIF((SELECT SUM(quantity * price) FROM trades), 0) AS value_share_pct
-        FROM trades GROUP BY instrument_type ORDER BY traded_value DESC
+        SELECT
+            instrument_type,
+            COUNT(*) AS trade_count,
+            SUM(quantity * price) AS traded_value,
+            100.0 * SUM(quantity * price) / NULLIF((
+                SELECT
+                    SUM(quantity * price)
+                FROM
+                    trades
+            ), 0) AS value_share_pct
+        FROM
+            trades
+        GROUP BY
+            instrument_type
+        ORDER BY
+            traded_value DESC
     """,
     "Most Active Instruments": """
-        SELECT instrument_id, COUNT(*) AS trade_count
-        FROM trades WHERE NULLIF(TRIM(instrument_id), '') IS NOT NULL
-        GROUP BY instrument_id ORDER BY trade_count DESC, instrument_id LIMIT 5
+        SELECT
+            instrument_id,
+            COUNT(*) AS trade_count
+        FROM
+            trades
+        WHERE
+            NULLIF(TRIM(instrument_id), '') IS NOT NULL
+        GROUP BY
+            instrument_id
+        ORDER BY
+            trade_count DESC,
+            instrument_id
+        LIMIT
+            5
     """,
     "Client Activity": """
         WITH sides AS (
-            SELECT TRIM(buyer) AS client, quantity * price AS value FROM trades
+            SELECT
+                TRIM(buyer) AS client,
+                quantity * price AS value
+            FROM
+                trades
             UNION ALL
-            SELECT TRIM(seller), quantity * price FROM trades
+            SELECT
+                TRIM(seller),
+                quantity * price
+            FROM
+                trades
         )
-        SELECT client, COUNT(*) AS trade_participations, SUM(value) AS participation_value
-        FROM sides WHERE NULLIF(client, '') IS NOT NULL
-        GROUP BY client ORDER BY trade_participations DESC, client LIMIT 5
+        SELECT
+            client,
+            COUNT(*) AS trade_participations,
+            SUM(value) AS participation_value
+        FROM
+            sides
+        WHERE
+            NULLIF(client, '') IS NOT NULL
+        GROUP BY
+            client
+        ORDER BY
+            trade_participations DESC,
+            client
+        LIMIT
+            5
     """,
     "Buyer Value Concentration": """
-        SELECT TRIM(buyer) AS buyer, COUNT(*) AS trade_count,
-               SUM(quantity * price) AS traded_value,
-               100.0 * SUM(quantity * price) /
-                   NULLIF((SELECT SUM(quantity * price) FROM trades), 0) AS value_share_pct
-        FROM trades WHERE NULLIF(TRIM(buyer), '') IS NOT NULL
-        GROUP BY TRIM(buyer) ORDER BY traded_value DESC, buyer LIMIT 5
+        SELECT
+            TRIM(buyer) AS buyer,
+            COUNT(*) AS trade_count,
+            SUM(quantity * price) AS traded_value,
+            100.0 * SUM(quantity * price) / NULLIF((
+                SELECT
+                    SUM(quantity * price)
+                FROM
+                    trades
+            ), 0) AS value_share_pct
+        FROM
+            trades
+        WHERE
+            NULLIF(TRIM(buyer), '') IS NOT NULL
+        GROUP BY
+            TRIM(buyer)
+        ORDER BY
+            traded_value DESC,
+            buyer
+        LIMIT
+            5
     """,
     "Settlement by Instrument Type": """
-        SELECT instrument_type, COUNT(*) AS total_trades,
-               SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) AS settled_trades,
-               SUM(CASE WHEN trade_status = 'EXECUTED' THEN 1 ELSE 0 END) AS executed_trades,
-               SUM(CASE WHEN trade_status = 'PENDING' THEN 1 ELSE 0 END) AS pending_trades,
-               SUM(CASE WHEN trade_status = 'REJECTED' THEN 1 ELSE 0 END) AS rejected_trades,
-               SUM(CASE WHEN trade_status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled_trades,
-               100.0 * SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) /
-                   NULLIF(COUNT(*), 0) AS settlement_rate_pct
-        FROM trades GROUP BY instrument_type ORDER BY settlement_rate_pct, instrument_type
+        SELECT
+            instrument_type,
+            COUNT(*) AS total_trades,
+            SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) AS settled_trades,
+            SUM(CASE WHEN trade_status = 'EXECUTED' THEN 1 ELSE 0 END) AS executed_trades,
+            SUM(CASE WHEN trade_status = 'PENDING' THEN 1 ELSE 0 END) AS pending_trades,
+            SUM(CASE WHEN trade_status = 'REJECTED' THEN 1 ELSE 0 END) AS rejected_trades,
+            SUM(CASE WHEN trade_status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled_trades,
+            100.0 * SUM(CASE WHEN trade_status = 'SETTLED' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS settlement_rate_pct
+        FROM
+            trades
+        GROUP BY
+            instrument_type
+        ORDER BY
+            settlement_rate_pct,
+            instrument_type
     """,
     "Data Exceptions": """
         SELECT
@@ -93,12 +178,21 @@ FINDING_QUERIES = {
             SUM(CASE WHEN NULLIF(TRIM(buyer), '') IS NULL OR NULLIF(TRIM(seller), '') IS NULL THEN 1 ELSE 0 END) AS missing_counterparties,
             COUNT(trade_id) - COUNT(DISTINCT trade_id) AS repeated_id_occurrences,
             SUM(CASE WHEN normalized_trade_date IS NULL THEN 1 ELSE 0 END) AS unparsed_dates
-        FROM trades
+        FROM
+            trades
     """,
     "Largest Trades": """
-        SELECT trade_id, trade_status, quantity * price AS trade_value
-        FROM trades
-        ORDER BY trade_value DESC, trade_id LIMIT 3
+        SELECT
+            trade_id,
+            trade_status,
+            quantity * price AS trade_value
+        FROM
+            trades
+        ORDER BY
+            trade_value DESC,
+            trade_id
+        LIMIT
+            3
     """,
 }
 
@@ -118,8 +212,18 @@ def normalize_trade_date(value: object) -> str | None:
 def analyze_value_outliers(conn: sqlite3.Connection) -> dict[str, pd.DataFrame]:
     """Flag unusually large positive values using Q3 + 1.5 IQR"""
     trades = pd.read_sql_query(
-        "SELECT trade_id, instrument_type, trade_status, quantity * price AS trade_value "
-        "FROM trades WHERE quantity * price > 0", conn
+        """
+        SELECT
+            trade_id,
+            instrument_type,
+            trade_status,
+            quantity * price AS trade_value
+        FROM
+            trades
+        WHERE
+            quantity * price > 0
+        """,
+        conn,
     )
     q1, q3 = trades["trade_value"].quantile([0.25, 0.75])
     threshold = q3 + 1.5 * (q3 - q1)
