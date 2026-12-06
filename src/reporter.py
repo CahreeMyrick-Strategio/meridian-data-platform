@@ -1,7 +1,8 @@
 from pathlib import Path
-
 from profiler import score as calculate_score
 from schemas import QUALITY_DIMENSIONS, ProfileResult, QualityScore
+
+
 
 
 def generate_report(

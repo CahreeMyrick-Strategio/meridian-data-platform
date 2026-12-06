@@ -5,6 +5,7 @@ import pandas as pd
 from schemas import CheckResult, FeatureConstraints, ProfileResult, QualityScore
 
 
+
 def _check_nullability(values: pd.Series) -> pd.Series:
     return values.isna() | values.map(lambda value: isinstance(value, str) and not value.strip())
 

@@ -6,6 +6,7 @@ from reporter import generate_report
 from schemas import FeatureConstraints
 
 
+
 def parse_args() -> argparse.Namespace:
     """Parse source paths and optional pipeline settings."""
     parser = argparse.ArgumentParser(
