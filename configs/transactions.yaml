@@ -1,0 +1,57 @@
+# Supported dimensions:
+# completeness, consistency, timeliness, validity, accuracy.
+
+transaction_id:
+  dimension: consistency
+  nullable: false
+  dtype: string
+  pattern: 'TXN-[0-9]{7}'
+
+client_id:
+  dimension: completeness
+  nullable: false
+  dtype: string
+  pattern: 'MCM-[0-9]{6}'
+
+trade_date:
+  dimension: validity
+  nullable: false
+  dtype: string
+  pattern: '\d{4}-\d{2}-\d{2}'
+  date_format: '%Y-%m-%d'
+
+instrument_type:
+  dimension: validity
+  nullable: false
+  dtype: string
+  allowed_values: [Bond, ETF, Option, Equity, FX, Mutual Fund]
+
+side:
+  dimension: validity
+  nullable: true
+  dtype: string
+  allowed_values: [BUY, SELL]
+
+quantity:
+  dimension: validity
+  nullable: true
+  dtype: integer
+  min: 1
+
+price:
+  dimension: validity
+  nullable: true
+  dtype: float
+  min: 0
+
+amount_usd:
+  dimension: validity
+  nullable: false
+  dtype: float
+  min: 0
+
+status:
+  dimension: validity
+  nullable: false
+  dtype: string
+  allowed_values: [Settled, Cancelled, Failed, Pending]

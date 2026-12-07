@@ -1,0 +1,23 @@
+Meridian Data Quality Report
+Rows: 18,444
+Checks: 28
+Failed checks: 6
+Quality score: 92.64%
+Coverage: 99.93%
+Passed row/check pairs: 478,059 / 516,058 evaluated
+Expected row/check pairs: 516,432
+
+Quality by dimension:
+- completeness: score 100.00%, coverage 100.00%; 0 / 3 failed checks; 55,332 / 55,332 passed row/check pairs
+- consistency: score 99.63%, coverage 100.00%; 1 / 4 failed checks; 73,502 / 73,776 passed row/check pairs
+- timeliness: N/A (no configured checks)
+- validity: score 90.25%, coverage 99.90%; 5 / 21 failed checks; 349,225 / 386,950 passed row/check pairs
+- accuracy: N/A (no configured checks)
+
+Failed checks:
+- [consistency] transaction_id / unique: 274 failed / 18,444 evaluated rows
+- [validity] trade_date / dtype: 18,444 failed / 18,444 evaluated rows
+- [validity] trade_date / pattern: 18,444 failed / 18,444 evaluated rows
+- [validity] side / membership: 466 failed / 18,444 evaluated rows
+- [validity] quantity / range: 184 failed / 18,444 evaluated rows
+- [validity] price / nullable: 187 failed / 18,444 evaluated rows
