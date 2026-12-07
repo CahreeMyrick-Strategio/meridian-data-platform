@@ -1,9 +1,9 @@
 from pathlib import Path
 import math
 import pandas as pd
-from loader import load, join
-from profiler import profile, score
-from schemas import FeatureConstraints, ProfileResult, QualityScore
+from .loader import load, join
+from .profiler import profile, score
+from .schemas import FeatureConstraints, ProfileResult, QualityScore
 
 
 class DataQualityPipeline:

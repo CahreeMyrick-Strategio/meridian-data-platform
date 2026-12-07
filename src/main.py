@@ -1,9 +1,9 @@
 import argparse
 from pathlib import Path
 import yaml
-from pipeline import DataQualityPipeline
-from reporter import generate_report
-from schemas import FeatureConstraints
+from .pipeline import DataQualityPipeline
+from .reporter import generate_report
+from .schemas import FeatureConstraints
 
 
 

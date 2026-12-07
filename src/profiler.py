@@ -2,7 +2,7 @@ import math
 import re
 from datetime import date, datetime
 import pandas as pd
-from schemas import CheckResult, FeatureConstraints, ProfileResult, QualityScore
+from .schemas import CheckResult, FeatureConstraints, ProfileResult, QualityScore
 
 
 
