@@ -44,7 +44,7 @@ def _is_date(value) -> bool:
 
 def _clean_value(value, config: FeatureConstraints):
     """Return the cleaned value and the reason for any failure."""
-    if is_missing(value):
+    if _is_missing(value):
         return pd.NA, "missing"
 
     if _is_date(value):
@@ -121,7 +121,7 @@ def clean(df: pd.DataFrame, constraints: dict[str, FeatureConstraints], date_col
 
         output = []
         for position, original in enumerate(df[column]):
-            value, reason = clean_value(original, config, is_date=column in date_columns)
+            value, reason = _clean_value(original, config, is_date=column in date_columns)
             output.append(value)
 
             if reason is not None:
